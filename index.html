@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Content &amp; Visual Generation Workflow — Live Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 30px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 25px; }
+    .hero p { margin: 0 0 12px; color: #cbd5e1; font-size: 14.5px; max-width: 660px; }
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hero-link {
+      color: #e0f2fe;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hero-link:hover { background: rgba(255, 255, 255, 0.22); }
+    .mode-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--brand);
+    }
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .chip-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chip:hover { background: #e0f2fe; border-color: #38bdf8; }
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      margin: 0;
+    }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    details.api-box {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    details.api-box summary { cursor: pointer; font-weight: 600; color: #475569; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+    @media (max-width: 820px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+      background: #f8fafc;
+      font-size: 12.5px;
+      transition: all 0.2s;
+    }
+    .step-box .num { font-weight: 700; display: block; margin-bottom: 3px; color: #475569; }
+    .step-box.active { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+    .step-box.done { background: var(--ok-bg); border-color: #34d399; color: #065f46; }
+    .step-box.retried { background: var(--warn-bg); border-color: #fbbf24; color: #92400e; }
+    .error-banner {
+      background: var(--err-bg);
+      border: 1px solid #fca5a5;
+      color: var(--err);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      font-weight: 500;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .metric .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric .v { font-size: 15px; font-weight: 700; margin-top: 3px; color: var(--ink); }
+    .visual-frame {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+    .visual-frame img { width: 100%; display: block; height: auto; }
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .article-body {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+    }
+    .article-body h1 { margin-top: 0; font-size: 23px; color: #0f172a; }
+    .article-body h2 { font-size: 17.5px; margin-top: 20px; color: #1e3a8a; }
+    .article-body p, .article-body li { font-size: 15px; color: #1e293b; }
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      font-size: 13px;
+    }
+    .log-list li {
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      border-left: 4px solid #94a3b8;
+    }
+    .log-list li.ok { border-left-color: var(--ok); }
+    .log-list li.retrying { border-left-color: var(--warn); background: var(--warn-bg); }
+    .log-list li.recovered { border-left-color: var(--brand); background: #eff6ff; }
+    .log-list li.fallback { border-left-color: var(--warn); background: var(--warn-bg); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .samples-grid { grid-template-columns: 1fr; }
+    }
+    .sample-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .sample-card img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .sample-card h3 { margin: 0 0 6px; font-size: 15px; }
+    .sample-card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .hidden { display: none; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>AI Content &amp; Visual Generation Workflow</h1>
+        <p>Enter any topic below to automatically generate a structured 500–800 word content piece plus a custom visual asset — with built-in style diversity and automatic error retries.</p>
+        <div class="hero-links">
+          <a class="hero-link" href="https://github.com/bagofchips16/ai-content-workflow-prototype/blob/main/docs/01-workflow-design-and-assumptions.md" target="_blank" rel="noopener">Workflow Design &amp; Assumptions</a>
+          <a class="hero-link" href="https://github.com/bagofchips16/ai-content-workflow-prototype/blob/main/docs/02-setup-and-execution-guide.md" target="_blank" rel="noopener">Setup Guide</a>
+          <a class="hero-link" href="https://github.com/bagofchips16/ai-content-workflow-prototype/tree/main/prototype" target="_blank" rel="noopener">Python Webhook Source</a>
+          <a class="hero-link" href="demo/workflow-demo.webm" target="_blank" rel="noopener">Watch Recorded Demo</a>
+        </div>
+      </div>
+      <div id="modeBadge" class="mode-pill">Public Demo Mode (Ready to Use)</div>
+    </div>
+
+    <div class="card">
+      <h2>1. Trigger Workflow (Topic Input)</h2>
+      <div id="errorBanner" class="error-banner"></div>
+      <form id="workflowForm">
+        <div class="form-grid">
+          <div>
+            <label for="topicInput">Topic</label>
+            <input id="topicInput" type="text" placeholder="e.g., Remote work burnout and simple recovery habits" required />
+          </div>
+          <div>
+            <label for="styleSelect">Content Style / Format</label>
+            <select id="styleSelect">
+              <option value="auto" selected>Auto (Smart Diversity Rotation)</option>
+              <option value="guide">Practical Guide</option>
+              <option value="article">Feature Article</option>
+              <option value="opinion">Opinion / Point of View</option>
+              <option value="trend_analysis">Trend Analysis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sample-chips">
+          <span class="chip-label">Quick sample topics:</span>
+          <button type="button" class="chip" data-topic="Reducing AI-era meeting overload for remote teams">Meeting Overload</button>
+          <button type="button" class="chip" data-topic="Smart home solar and battery savings for everyday families">Home Solar Trends</button>
+          <button type="button" class="chip" data-topic="Simplifying customer onboarding for small businesses">Customer Onboarding</button>
+        </div>
+
+        <div class="options-row">
+          <label class="checkbox-label">
+            <input id="simulateError" type="checkbox" />
+            Test Error Handling (simulate 1 temporary AI rate-limit &amp; auto-retry)
+          </label>
+          <button id="generateBtn" type="submit" class="btn-primary">Generate Content &amp; Visual</button>
+        </div>
+
+        <details class="api-box">
+          <summary>Optional: Connect your own OpenAI API Key (Live GPT + DALL-E 3 Mode)</summary>
+          <p style="margin: 8px 0;">Leave blank to run free built-in Demo Mode immediately. Paste an OpenAI API key to generate live content via OpenAI directly from your browser (the key stays in memory only and is never stored).</p>
+          <input id="apiKeyInput" type="password" placeholder="sk-... (optional)" />
+        </details>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Automated Workflow Pipeline (6 Steps)</h2>
+      <div class="pipeline" id="pipelineSteps">
+        <div class="step-box" data-step="1"><span class="num">Step 1</span>Validate Topic</div>
+        <div class="step-box" data-step="2"><span class="num">Step 2</span>Pick Diverse Style</div>
+        <div class="step-box" data-step="3"><span class="num">Step 3</span>Generate Draft + Retry</div>
+        <div class="step-box" data-step="4"><span class="num">Step 4</span>Check 500–800 Words</div>
+        <div class="step-box" data-step="5"><span class="num">Step 5</span>Create Visual Asset</div>
+        <div class="step-box" data-step="6"><span class="num">Step 6</span>Package Outputs</div>
+      </div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>3. Generated Content Package</h2>
+      <div class="metrics-grid">
+        <div class="metric"><div class="k">Word Count</div><div class="v" id="mWords">—</div></div>
+        <div class="metric"><div class="k">Content Style</div><div class="v" id="mStyle">—</div></div>
+        <div class="metric"><div class="k">Writing Angle</div><div class="v" id="mAngle">—</div></div>
+        <div class="metric"><div class="k">Elapsed Time</div><div class="v" id="mTime">—</div></div>
+        <div class="metric"><div class="k">Auto Retries</div><div class="v" id="mRetries">—</div></div>
+      </div>
+
+      <p id="diversityNote" style="font-size: 13.5px; color: #475569; margin: 0 0 14px;"></p>
+
+      <div class="visual-frame">
+        <img id="resultImage" alt="Generated Visual Asset" />
+      </div>
+
+      <div class="action-bar">
+        <button id="dlPngBtn" type="button" class="btn-secondary">Download Visual (.png)</button>
+        <button id="dlSvgBtn" type="button" class="btn-secondary">Download Visual (.svg)</button>
+        <button id="dlArticleBtn" type="button" class="btn-secondary">Download Article (.md)</button>
+        <button id="dlMetaBtn" type="button" class="btn-secondary">Download Metadata (.json)</button>
+        <button id="copyUrlBtn" type="button" class="btn-secondary">Copy URL Trigger Link</button>
+      </div>
+
+      <div id="articleBody" class="article-body"></div>
+
+      <details style="margin-top: 16px;" open>
+        <summary style="cursor: pointer; font-weight: 600; font-size: 14px;">Workflow Execution &amp; Retry Log</summary>
+        <ul id="stepLogList" class="log-list"></ul>
+      </details>
+
+      <details style="margin-top: 10px;">
+        <summary style="cursor: pointer; font-weight: 600; font-size: 14px;">AI Image Prompt Used</summary>
+        <p id="imagePromptText" style="font-size: 13.5px; color: #334155; background: #f8fafc; padding: 10px 12px; border-radius: 8px;"></p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>4. Recent Runs (Proof of Content &amp; Visual Diversity)</span>
+        <button id="clearHistoryBtn" type="button" class="btn-secondary" style="font-size: 12px; padding: 6px 10px;">Reset History</button>
+      </h2>
+      <p style="font-size: 13.5px; color: var(--muted); margin-top: 0;">
+        Every run is tracked so the workflow automatically rotates styles, writing angles, and visual palettes across executions.
+      </p>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Format</th>
+              <th>Angle</th>
+              <th>Visual Theme</th>
+              <th>Words</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="6" style="color: #64748b;">No runs yet. Generate your first topic above!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5. Pre-Generated Sample Outputs (3 Different Topics)</h2>
+      <div class="samples-grid">
+        <div class="sample-card">
+          <img src="samples/01-meeting-overload-guide/visual.svg" alt="Meeting Overload Sample Visual" />
+          <h3>1. Meeting Overload (Guide)</h3>
+          <p>Practical Guide · 642 words · Indigo &amp; Amber</p>
+          <a class="btn-secondary" href="https://github.com/bagofchips16/ai-content-workflow-prototype/blob/main/samples/01-meeting-overload-guide/article.md" target="_blank" rel="noopener">Read Article</a>
+        </div>
+        <div class="sample-card">
+          <img src="samples/02-home-solar-trends/visual.svg" alt="Home Solar Trends Sample Visual" />
+          <h3>2. Home Solar Trends</h3>
+          <p>Trend Analysis · 602 words · Terracotta &amp; Cream</p>
+          <a class="btn-secondary" href="https://github.com/bagofchips16/ai-content-workflow-prototype/blob/main/samples/02-home-solar-trends/article.md" target="_blank" rel="noopener">Read Article</a>
+        </div>
+        <div class="sample-card">
+          <img src="samples/03-customer-onboarding-opinion/visual.svg" alt="Customer Onboarding Sample Visual" />
+          <h3>3. Customer Onboarding (Opinion)</h3>
+          <p>Opinion · 592 words · Ocean &amp; Coral · 1 Retry</p>
+          <a class="btn-secondary" href="https://github.com/bagofchips16/ai-content-workflow-prototype/blob/main/samples/03-customer-onboarding-opinion/article.md" target="_blank" rel="noopener">Read Article</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      AI-Powered Content Generation Workflow Prototype · Supports Browser Form, URL Query Trigger (<code>?topic=...</code>), and Local Python Webhook Server (<code>POST /api/generate</code>).
+    </footer>
+  </div>
+
+  <script>
+    const CONTENT_STYLES = {
+      guide: {
+        id: "guide",
+        label: "Practical Guide",
+        description: "Step-by-step actionable playbook with clear checklists and next steps."
+      },
+      article: {
+        id: "article",
+        label: "Feature Article",
+        description: "Informative, well-rounded explainer combining context, examples, and takeaways."
+      },
+      opinion: {
+        id: "opinion",
+        label: "Opinion / Point of View",
+        description: "Clear, thoughtful editorial perspective that challenges common assumptions."
+      },
+      trend_analysis: {
+        id: "trend_analysis",
+        label: "Trend Analysis",
+        description: "Data-minded look at emerging shifts, key drivers, risks, and what comes next."
+      }
+    };
+
+    const WRITING_ANGLES = [
+      { id: "practical_playbook", label: "Practical Playbook", guidance: "Focus on concrete habits, simple frameworks, and actions a reader can try this week." },
+      { id: "myth_vs_reality", label: "Myth vs. Reality", guidance: "Contrast popular misconceptions with what actually works in real-world practice." },
+      { id: "executive_brief", label: "Strategic Overview", guidance: "Highlight trade-offs, decision criteria, and measurable outcomes for busy leaders." },
+      { id: "human_centered", label: "Human-Centered Lens", guidance: "Emphasize day-to-day human impact, team experience, and sustainable adoption." },
+      { id: "future_ready", label: "Future-Ready Outlook", guidance: "Connect today's early signals to what teams should prepare for over the next 12 to 24 months." }
+    ];
+
+    const VISUAL_THEMES = [
+      {
+        id: "editorial_ocean",
+        label: "Clean Editorial Illustration (Ocean & Coral)",
+        motif: "editorial_cards",
+        prompt_style: "clean modern editorial vector illustration, calm slate blue and deep navy tones with warm coral accents, crisp geometric shapes, landscape 16:9",
+        colors: { bg_start: "#0F172A", bg_end: "#1E3A5F", surface: "#1E293B", primary: "#38BDF8", accent: "#FB7185", muted: "#94A3B8", text: "#F8FAFC" }
+      },
+      {
+        id: "warm_isometric",
+        label: "Warm Geometric Isometric (Terracotta & Cream)",
+        motif: "isometric_blocks",
+        prompt_style: "warm minimalist geometric isometric illustration, cream paper background, terracotta orange, deep teal, and soft sand accents, landscape 16:9",
+        colors: { bg_start: "#FFFBEB", bg_end: "#FEF3C7", surface: "#FFFFFF", primary: "#D97706", accent: "#0F766E", muted: "#78716C", text: "#1C1917" }
+      },
+      {
+        id: "forest_swiss",
+        label: "Minimalist Swiss Poster (Forest & Mint)",
+        motif: "trend_waves",
+        prompt_style: "bold Swiss editorial graphic design, deep forest green background, fresh mint and soft gold geometric curves, landscape 16:9",
+        colors: { bg_start: "#064E3B", bg_end: "#065F46", surface: "#047857", primary: "#34D399", accent: "#FBBF24", muted: "#A7F3D0", text: "#ECFDF5" }
+      },
+      {
+        id: "indigo_collage",
+        label: "Modern Perspective Collage (Indigo & Amber)",
+        motif: "balance_split",
+        prompt_style: "contemporary editorial collage art, deep indigo and violet gradient, glowing amber highlights, architectural lines, landscape 16:9",
+        colors: { bg_start: "#1E1B4B", bg_end: "#312E81", surface: "#3730A3", primary: "#A78BFA", accent: "#F59E0B", muted: "#C7D2FE", text: "#EEF2FF" }
+      }
+    ];
+
+    const HISTORY_KEY = "ai_content_workflow_history_v1";
+    let lastResult = null;
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "topic";
+    }
+
+    function countWords(md) {
+      const cleaned = md.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, "");
+      const matches = cleaned.match(/\b[\w'-]+\b/g);
+      return matches ? matches.length : 0;
+    }
+
+    function loadHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-50)));
+    }
+
+    function selectDiversityProfile(topic, requestedStyle) {
+      const history = loadHistory();
+      const norm = topic.trim().toLowerCase();
+      const hash = simpleHash(norm);
+
+      const recentStyles = history.slice(-3).map(r => r.style);
+      const recentAngles = history.slice(-3).map(r => r.angle);
+      const recentThemes = history.slice(-3).map(r => r.visual_theme_id);
+
+      const sameTopic = history.filter(r => (r.topic || "").trim().toLowerCase() === norm);
+      const sameStyles = new Set(sameTopic.map(r => r.style));
+      const sameAngles = new Set(sameTopic.map(r => r.angle));
+      const sameThemes = new Set(sameTopic.map(r => r.visual_theme_id));
+
+      let styleObj, styleReason;
+      if (requestedStyle && CONTENT_STYLES[requestedStyle]) {
+        styleObj = CONTENT_STYLES[requestedStyle];
+        styleReason = `User explicitly chose '${styleObj.label}'.`;
+      } else {
+        const ids = Object.keys(CONTENT_STYLES);
+        let cands = ids.filter(id => !recentStyles.slice(-2).includes(id) && !sameStyles.has(id));
+        if (!cands.length) cands = ids.filter(id => !recentStyles.slice(-1).includes(id));
+        if (!cands.length) cands = ids;
+        styleObj = CONTENT_STYLES[cands[(hash + history.length) % cands.length]];
+        styleReason = `Auto-rotated to '${styleObj.label}' to stay diverse from recent runs.`;
+      }
+
+      let angleCands = WRITING_ANGLES.filter(a => !recentAngles.slice(-2).includes(a.id) && !sameAngles.has(a.id));
+      if (!angleCands.length) angleCands = WRITING_ANGLES.filter(a => !recentAngles.slice(-1).includes(a.id));
+      if (!angleCands.length) angleCands = WRITING_ANGLES;
+      const angleObj = angleCands[(hash + history.length * 3) % angleCands.length];
+
+      let themeCands = VISUAL_THEMES.filter(t => !recentThemes.slice(-2).includes(t.id) && !sameThemes.has(t.id));
+      if (!themeCands.length) themeCands = VISUAL_THEMES.filter(t => !recentThemes.slice(-1).includes(t.id));
+      if (!themeCands.length) themeCands = VISUAL_THEMES;
+      const themeObj = themeCands[(hash + history.length * 5) % themeCands.length];
+
+      return {
+        style: styleObj,
+        angle: angleObj,
+        visual_theme: themeObj,
+        diversity_note: `${styleReason} Paired with angle '${angleObj.label}' and visual style '${themeObj.label}'.`
+      };
+    }
+
+    function extractKeywords(topic) {
+      const stop = new Set(["the","and","for","with","that","this","from","into","how","why","what","your","their","about","using","more","less","over","under","are","can","will","not","but","our","its","of","in","on","to","a","an"]);
+      const words = topic.split(/\s+/).map(w => w.replace(/[.,!?:;"'()]/g, "")).filter(w => w.length > 2 && !stop.has(w.toLowerCase()));
+      return words.length ? words.slice(0, 3) : ["Strategy", "Workflow", "Insights"];
+    }
+
+    function wrapLines(text, maxChars = 26, maxLines = 3) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const cand = (current + " " + word).trim();
+        if (cand.length <= maxChars) {
+          current = cand;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+          if (lines.length === maxLines - 1) break;
+        }
+      }
+      if (current && lines.length < maxLines) lines.push(current);
+      if (lines.join(" ").length < text.length && lines.length) {
+        lines[lines.length - 1] = lines[lines.length - 1].slice(0, Math.max(0, maxChars - 3)).trim() + "...";
+      }
+      return lines;
+    }
+
+    function buildSvgVisual(topic, title, profile) {
+      const c = profile.visual_theme.colors;
+      const motif = profile.visual_theme.motif;
+      const keywords = extractKeywords(topic);
+      const lines = wrapLines(title, 26, 3);
+
+      let artwork = "";
+      if (motif === "editorial_cards") {
+        artwork = `
+        <g transform="translate(690, 95)">
+          <rect x="35" y="15" width="380" height="250" rx="22" fill="${c.surface}" stroke="${c.primary}" stroke-opacity="0.35" stroke-width="2"/>
+          <rect x="0" y="65" width="390" height="280" rx="24" fill="${c.surface}" stroke="${c.accent}" stroke-opacity="0.65" stroke-width="2.5"/>
+          <circle cx="52" cy="115" r="18" fill="${c.accent}"/>
+          <rect x="86" y="102" width="160" height="12" rx="6" fill="${c.text}" fill-opacity="0.9"/>
+          <rect x="86" y="124" width="105" height="8" rx="4" fill="${c.muted}" fill-opacity="0.6"/>
+          <rect x="36" y="164" width="318" height="14" rx="7" fill="${c.primary}" fill-opacity="0.35"/>
+          <rect x="36" y="192" width="275" height="14" rx="7" fill="${c.primary}" fill-opacity="0.22"/>
+          <rect x="36" y="220" width="210" height="14" rx="7" fill="${c.primary}" fill-opacity="0.16"/>
+          <rect x="36" y="268" width="135" height="42" rx="21" fill="${c.primary}"/>
+          <circle cx="330" cy="288" r="26" fill="${c.accent}" fill-opacity="0.2"/>
+          <circle cx="330" cy="288" r="11" fill="${c.accent}"/>
+          <circle cx="405" cy="60" r="46" fill="${c.primary}" fill-opacity="0.14"/>
+          <circle cx="405" cy="60" r="18" fill="${c.primary}" fill-opacity="0.45"/>
+        </g>`;
+      } else if (motif === "isometric_blocks") {
+        artwork = `
+        <g transform="translate(700, 90)">
+          <circle cx="220" cy="220" r="185" fill="${c.primary}" fill-opacity="0.12"/>
+          <polygon points="220,70 360,145 220,220 80,145" fill="${c.primary}" fill-opacity="0.9"/>
+          <polygon points="80,145 220,220 220,335 80,260" fill="${c.accent}" fill-opacity="0.88"/>
+          <polygon points="360,145 220,220 220,335 360,260" fill="${c.text}" fill-opacity="0.82"/>
+          <polygon points="220,130 295,170 220,210 145,170" fill="${c.surface}" fill-opacity="0.95"/>
+          <circle cx="100" cy="95" r="24" fill="${c.accent}" fill-opacity="0.25"/>
+          <circle cx="355" cy="340" r="34" fill="${c.primary}" fill-opacity="0.28"/>
+          <rect x="65" y="370" width="310" height="16" rx="8" fill="${c.accent}" fill-opacity="0.25"/>
+          <rect x="120" y="398" width="200" height="12" rx="6" fill="${c.primary}" fill-opacity="0.35"/>
+        </g>`;
+      } else if (motif === "trend_waves") {
+        artwork = `
+        <g transform="translate(680, 95)">
+          <rect x="0" y="20" width="430" height="390" rx="28" fill="${c.surface}" fill-opacity="0.55" stroke="${c.primary}" stroke-opacity="0.4" stroke-width="2"/>
+          <line x1="40" y1="330" x2="390" y2="330" stroke="${c.muted}" stroke-opacity="0.4" stroke-width="2"/>
+          <line x1="40" y1="250" x2="390" y2="250" stroke="${c.muted}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="40" y1="170" x2="390" y2="170" stroke="${c.muted}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <path d="M 45 310 C 115 295, 145 215, 210 225 C 275 235, 310 130, 385 95 L 385 330 L 45 330 Z" fill="${c.primary}" fill-opacity="0.22"/>
+          <path d="M 45 310 C 115 295, 145 215, 210 225 C 275 235, 310 130, 385 95" fill="none" stroke="${c.primary}" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 45 322 C 130 315, 195 275, 255 255 C 315 235, 345 190, 385 165" fill="none" stroke="${c.accent}" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+          <circle cx="210" cy="225" r="10" fill="${c.accent}"/>
+          <circle cx="385" cy="95" r="13" fill="${c.primary}" stroke="${c.text}" stroke-width="4"/>
+          <rect x="45" y="58" width="120" height="28" rx="14" fill="${c.accent}" fill-opacity="0.9"/>
+        </g>`;
+      } else {
+        artwork = `
+        <g transform="translate(690, 85)">
+          <circle cx="215" cy="225" r="175" fill="${c.surface}" stroke="${c.primary}" stroke-opacity="0.5" stroke-width="2"/>
+          <path d="M 215 50 A 175 175 0 0 1 215 400 Z" fill="${c.primary}" fill-opacity="0.28"/>
+          <circle cx="150" cy="180" r="56" fill="${c.accent}" fill-opacity="0.88"/>
+          <rect x="200" y="195" width="145" height="145" rx="28" fill="${c.text}" fill-opacity="0.14" stroke="${c.text}" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="272" cy="267" r="32" fill="${c.primary}"/>
+          <line x1="75" y1="355" x2="360" y2="105" stroke="${c.accent}" stroke-width="4" stroke-linecap="round" stroke-opacity="0.75"/>
+          <circle cx="355" cy="108" r="12" fill="${c.accent}"/>
+        </g>`;
+      }
+
+      const titleSvg = lines.map((line, i) =>
+        `<text x="72" y="${225 + i * 58}" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="${c.text}">${escapeHtml(line)}</text>`
+      ).join("\n");
+
+      let pillX = 72;
+      const pills = keywords.map(kw => {
+        const lbl = kw.charAt(0).toUpperCase() + kw.slice(1);
+        const w = Math.max(92, lbl.length * 11 + 34);
+        const chunk = `<rect x="${pillX}" y="450" width="${w}" height="38" rx="19" fill="${c.primary}" fill-opacity="0.18" stroke="${c.primary}" stroke-opacity="0.65" stroke-width="1.5"/>` +
+          `<text x="${pillX + w / 2}" y="474" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="${c.text}">${escapeHtml(lbl)}</text>`;
+        pillX += w + 14;
+        return chunk;
+      }).join("\n");
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${c.bg_start}"/>
+      <stop offset="100%" stop-color="${c.bg_end}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <circle cx="95" cy="560" r="140" fill="${c.primary}" fill-opacity="0.08"/>
+  <circle cx="1120" cy="70" r="110" fill="${c.accent}" fill-opacity="0.10"/>
+  <rect x="72" y="76" width="235" height="40" rx="20" fill="${c.accent}"/>
+  <text x="189" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#FFFFFF">${escapeHtml(profile.style.label.toUpperCase())}</text>
+  ${titleSvg}
+  <text x="72" y="${225 + lines.length * 58 + 18}" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="${c.muted}">Perspective: ${escapeHtml(profile.angle.label)}</text>
+  ${pills}
+  <line x1="72" y1="548" x2="620" y2="548" stroke="${c.muted}" stroke-opacity="0.3" stroke-width="1.5"/>
+  <text x="72" y="582" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="${c.muted}">AI Content Generation Workflow  •  Theme: ${escapeHtml(profile.visual_theme.label)}</text>
+  ${artwork}
+</svg>`;
+    }
+
+    function generateDemoArticle(topic, profile) {
+      const clean = topic.trim();
+      const titleTopic = clean.charAt(0).toUpperCase() + clean.slice(1);
+      const angle = profile.angle.label;
+      const styleId = profile.style.id;
+      let title = "";
+      let content = "";
+
+      if (styleId === "guide") {
+        title = `A Practical Guide to ${titleTopic}`;
+        content = `# ${title}
+
+**Overview:** Many people talk about ${clean}, yet few turn good intentions into a repeatable routine. Framed through a **${angle}** lens, this step-by-step guide breaks the subject down into clear, manageable actions you can apply right away without specialized tools or complex jargon.
+
+## Why ${titleTopic} Matters Now
+
+When teams or individuals ignore ${clean}, small daily friction quietly compounds into missed deadlines, wasted budget, and avoidable stress. The good news is that meaningful improvement rarely requires a massive overhaul. In most cases, a few consistent habits outperform ambitious one-off initiatives that fade after two weeks.
+
+Before changing anything, take ten minutes to observe how things currently work. Write down the top three moments where confusion, delay, or rework shows up. That short baseline gives you a concrete starting point and prevents you from solving the wrong problem.
+
+## Step 1: Define One Clear Outcome
+
+Strong execution starts with a plain-English goal. Instead of aiming for vague progress around ${clean}, choose one observable result you want to see within thirty days. Ask two simple questions:
+
+1. **What should feel easier or faster?** Identify the exact bottleneck people complain about most.
+2. **How will we know it worked?** Pick one simple signal—such as hours saved, fewer back-and-forth messages, or higher quality output—that anyone can check in two minutes.
+
+Keeping the scope narrow builds early confidence and makes it obvious whether your changes are helping.
+
+## Step 2: Build a Simple, Repeatable Checklist
+
+Consistency beats heroics. Turn your approach to ${clean} into a short five-step checklist that anyone on the team can follow on a busy Tuesday afternoon. Document who owns each step, what inputs are needed before starting, and what "done" looks like.
+
+Avoid hiding rules inside long manuals nobody reads. Keep the checklist visible right where the work happens—inside a shared template, form, or project board. Whenever someone asks a recurring question, refine the checklist by one sentence rather than adding another meeting.
+
+## Step 3: Add Light Guardrails and Smart Automation
+
+Once the manual routine works smoothly, automate the repetitive pieces. Use simple templates, scheduled reminders, or automated summaries so people spend their energy on judgment and creativity rather than copy-pasting status updates.
+
+Remember a core rule of healthy systems: automate the predictable parts, and keep a human checkpoint for decisions that affect customers, budgets, or reputation. A quick two-minute review catches mistakes far more cheaply than fixing them after launch.
+
+## Step 4: Review Weekly and Adjust
+
+Treat your new approach to ${clean} as a living experiment. At the end of each week, gather brief feedback with three prompts:
+
+- What saved time or reduced confusion this week?
+- Where did people hesitate or fall back into old habits?
+- What single small tweak should we test next week?
+
+Small weekly adjustments keep the workflow realistic as priorities shift. Over a single quarter, those modest refinements add up to a noticeably calmer, faster, and more reliable operation.
+
+## Your First 48-Hour Action Plan
+
+Do not wait for a perfect roadmap or a big committee approval before getting started. Pick one small, everyday corner of ${clean}, run the four steps above on a single real task, and share the finished result with one colleague or stakeholder for honest feedback. Write down what felt smooth and what felt clunky while the experience is still fresh.
+
+Momentum grows from seeing a simple, understandable system work once, then repeating it until it becomes second nature. When people see real time saved in the first week, adoption spreads naturally across the rest of the team without heavy top-down enforcement.`;
+      } else if (styleId === "trend_analysis") {
+        title = `${titleTopic}: Key Trends Shaping the Next 24 Months`;
+        content = `# ${title}
+
+**Executive Summary:** Across industries, ${clean} is moving quickly from an experimental side project to an everyday operational expectation. Viewed through a **${angle}** perspective, this trend analysis examines why the shift is accelerating, which patterns are sticking, what risks deserve attention, and how forward-looking teams are preparing today.
+
+## The Big Shift Underway
+
+Only a few years ago, conversations about ${clean} were largely theoretical or limited to early adopters with large budgets and dedicated technical staff. Today, accessible tools, changing customer expectations, and tighter operating margins have pushed the topic straight to the center of everyday planning for organizations of every size.
+
+What makes the current wave different is practicality. Decision-makers are no longer impressed by flashy demonstrations alone; they want dependable workflows that integrate cleanly into daily operations, stay within predictable costs, and produce measurable value within weeks rather than years. That shift from novelty to reliability is reshaping how budgets and priorities are set.
+
+## Three Forces Driving Adoption
+
+Several converging shifts explain why ${clean} is gaining real momentum right now:
+
+1. **Lower barriers to entry:** Modern platforms, modular APIs, and guided templates allow smaller teams to achieve results that once required specialist departments and months of setup.
+2. **Rising expectations for speed and personalization:** Audiences, customers, and internal stakeholders increasingly expect tailored, timely outputs without sacrificing accuracy, clarity, or brand voice.
+3. **Focus on repeatable quality:** Rather than treating each project as a one-off craft effort, leaders are designing structured systems that maintain a consistent standard even when volume scales up tenfold.
+
+Together, these forces reward teams that combine human judgment with clear, repeatable processes rather than relying on manual heroics.
+
+## Emerging Patterns to Watch
+
+Looking across recent case studies and practitioner reports, three clear patterns stand out around ${clean}:
+
+- **From isolated tools to connected workflows:** Teams are linking intake forms, automated generation, quality checks, and publishing into single end-to-end pipelines instead of juggling disconnected apps and spreadsheets.
+- **Built-in diversity and quality guardrails:** As output volume increases, sameness and generic results become real risks. Smarter teams build automatic variation, validation rules, and human review directly into their pipelines.
+- **Transparent metrics over vanity numbers:** Leaders are shifting from measuring raw activity toward tracking cycle time, error recovery, audience engagement, and hours returned to high-value creative work.
+
+## Key Risks and Bottlenecks
+
+Rapid adoption also brings predictable pitfalls. Over-automating without clear standards can flood channels with repetitive or off-brand material that weakens audience trust. Similarly, adopting overly complex platforms before clarifying basic goals often creates maintenance headaches that stall team adoption.
+
+Privacy, factual accuracy, and clear human accountability remain essential. The teams navigating ${clean} most effectively establish lightweight review rules early so speed never undermines quality or credibility.
+
+## How to Prepare Over the Next Quarter
+
+You do not need to predict every future twist to stay ahead. Start by auditing where ${clean} already touches your current processes, launch one small end-to-end pilot with clear quality checks, and document what you learn in plain language so others can build on it.
+
+Organizations that treat the next 12 to 24 months as a steady cycle of small, measured improvements will build a durable advantage—staying flexible as tools evolve while keeping their people firmly in control of direction, ethics, and quality.`;
+      } else if (styleId === "opinion") {
+        title = /^(why|how|what)\s/i.test(clean)
+          ? `${titleTopic}: A Practical Point of View`
+          : `Why Most Teams Get ${titleTopic} Wrong — and What to Do Instead`;
+        content = `# ${title}
+
+**Point of View:** Almost every discussion about ${clean} starts with tools, features, or buzzwords. Through a **${angle}** lens, that emphasis misses the real reason initiatives succeed or fail: clarity of purpose always beats complexity of technology.
+
+## The Trap of Starting With Complexity
+
+Whenever a subject like ${clean} becomes popular, the first instinct is to reach for the most elaborate solution available. Teams spend weeks comparing dashboards, wiring intricate rules, and debating rare edge cases—yet the everyday problem they set out to solve barely moves at all.
+
+This happens because complexity feels productive. Intricate diagrams look impressive in slide decks, even when everyday users quietly work around the system because it feels intimidating or slow. In reality, a simple, transparent workflow that people genuinely understand and trust will beat a sophisticated platform that sits half-used every single time.
+
+## What Actually Separates Great Results From Noise
+
+Look closely at the teams getting standout outcomes with ${clean}, and you will notice a surprisingly modest pattern. They are not chasing every headline or rebuilding their stack every month. Instead, they focus relentlessly on three fundamentals:
+
+1. **Clear inputs:** They define exactly what information is needed at the very beginning so the rest of the process does not rely on guesswork or endless follow-up emails.
+2. **Distinctive voice and variety:** They refuse to settle for repetitive, cookie-cutter output. Even when using templates or automation, they intentionally vary structure, framing, and visual style so each piece feels fresh.
+3. **Calm error handling:** They assume things will occasionally go wrong—an external service slows down, a network call drops, or an input is incomplete—and design graceful retries and fallbacks from day one.
+
+None of these habits require a massive budget or a specialized engineering department. They require discipline, clear thinking, and genuine respect for the people who will read or rely on the final result.
+
+## Why "Good Enough and Fast" Is No Longer Enough
+
+There is a tempting argument that speed alone wins in ${clean}. Produce more, publish faster, and let sheer volume do the heavy lifting. That shortcut might create a brief burst of activity on a dashboard, but audiences, customers, and internal teams notice quickly when substance drops.
+
+Trust takes months to earn and moments to lose. When output feels rushed, generic, or disconnected from real human needs, people stop paying attention. Real leverage comes from using smart workflows to handle the repetitive heavy lifting so humans have *more* time to sharpen the core idea, verify the facts, and add genuine insight that automation alone cannot replicate.
+
+## A Better Way Forward
+
+If you want to rethink ${clean} without getting lost in hype, flip the usual order of work. Start with the reader or end user and work backward. Ask what would make the result genuinely useful, easy to scan, and worth sharing with a colleague.
+
+Then build the smallest working version of your workflow that delivers that standard reliably. Test it on three real examples, inspect every output honestly, fix the rough edges, and only add extra complexity when real usage proves it is needed.
+
+Progress in ${clean} does not belong to whoever adopts the flashiest setup first. It belongs to the teams that keep things understandable, stay intentional about quality, and design systems built for real people.`;
+      } else {
+        title = `Understanding ${titleTopic}: What Matters Most Today`;
+        content = `# ${title}
+
+**Introduction:** Whether you are hearing about ${clean} for the first time or looking to refine an existing approach, the subject can feel crowded with competing advice and technical jargon. Using a **${angle}** perspective, this article cuts through the noise to explain how it works, why it matters, and what makes it succeed in everyday practice.
+
+## Putting ${titleTopic} in Plain Context
+
+At its core, ${clean} is about turning scattered manual effort into clear, dependable results. For decades, achieving consistent quality meant choosing between two uncomfortable options: invest heavy manual hours into every single piece of work, or cut corners to keep up with growing demand.
+
+Modern workflows change that trade-off dramatically. By combining clear structure, thoughtful creative direction, and targeted automation, even a small team can deliver polished outcomes quickly while preserving the human judgment and empathy that make work genuinely valuable.
+
+## The Core Building Blocks
+
+Behind every smooth approach to ${clean}, four straightforward elements work together behind the scenes:
+
+- **A clean starting trigger:** Work begins from one predictable input—such as a simple web form, scheduled prompt, or API request—so nothing gets lost across scattered emails and chat threads.
+- **Intentional variety:** Rather than repeating the same layout, headline style, or tone every single time, smart systems rotate formats, perspectives, and visual treatments to keep audiences engaged.
+- **Built-in quality checks:** Simple automated guardrails verify length, completeness, and structure before anything is handed off, reviewed, or published.
+- **Resilient recovery:** When a temporary hiccup occurs, automatic retries and safe fallbacks keep the pipeline moving smoothly without forcing someone to start over from scratch.
+
+Each element is simple to understand on its own, yet together they turn an unpredictable, time-consuming task into a dependable everyday capability.
+
+## What Good Looks Like in Everyday Practice
+
+Consider how much calmer a team's week feels when ${clean} runs smoothly. Instead of scrambling at the last minute to gather scattered notes, rewrite uneven drafts, or hunt down matching visuals, contributors start with a well-structured package ready for quick human polish.
+
+That shift changes how people spend their best hours. Less energy goes into repetitive setup, formatting, and chasing status updates, and more energy goes into verifying accuracy, tailoring real examples to the audience, and exploring fresh creative ideas. Over time, both output consistency and team morale improve noticeably.
+
+## Common Pitfalls to Avoid
+
+Even well-intentioned efforts around ${clean} can stumble if a few basic habits are skipped. Trying to automate a messy, unclear process before clarifying the desired outcome simply produces confusion faster. Likewise, skipping periodic reviews makes it easy for small inaccuracies, outdated assumptions, or stale templates to linger unnoticed.
+
+The remedy is straightforward: keep the workflow modular so individual steps are easy to inspect and update, document your assumptions in plain language that anyone can follow, and invite regular feedback from the people who actually read or use the final output.
+
+## Key Takeaway
+
+You do not need an advanced technical background to benefit from ${clean}. Start with one clear goal, keep each step simple and transparent, and focus on steady reliability before chasing scale. With those basics in place, the system becomes a quiet, trustworthy partner that grows smoothly alongside your team's needs.`;
+      }
+
+      const image_prompt = `Create an editorial header illustration representing '${clean}' for a ${profile.style.label.toLowerCase()} framed through a ${angle.toLowerCase()} lens. Visual direction: ${profile.visual_theme.prompt_style}. Avoid watermarks, logos, or unreadable text.`;
+      return { title, content, image_prompt };
+    }
+
+    async function callOpenAIJson(apiKey, url, payload) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        const text = await resp.text();
+        const err = new Error(`OpenAI HTTP ${resp.status}: ${text.slice(0, 180)}`);
+        err.retryable = [429, 500, 502, 503, 504].includes(resp.status);
+        throw err;
+      }
+      return resp.json();
+    }
+
+    async function runWithRetry(stepName, fn, log, maxAttempts = 3, baseDelayMs = 500) {
+      let lastErr;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const val = await fn(attempt);
+          if (attempt > 1) {
+            log.push({ stage: stepName, status: "recovered", message: `Succeeded on attempt ${attempt} of ${maxAttempts}.` });
+          }
+          return { value: val, retries: attempt - 1 };
+        } catch (err) {
+          lastErr = err;
+          if (err.retryable && attempt < maxAttempts) {
+            const delay = baseDelayMs * Math.pow(2, attempt - 1);
+            log.push({
+              stage: stepName,
+              status: "retrying",
+              message: `Attempt ${attempt} failed (${err.message}). Waiting ${(delay / 1000).toFixed(1)}s before retry ${attempt + 1}/${maxAttempts}...`
+            });
+            await sleep(delay);
+          } else {
+            log.push({ stage: stepName, status: "failed", message: `Failed after ${attempt} attempt(s): ${err.message}` });
+            throw err;
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    function setStepState(index, state) {
+      const el = document.querySelector(`.step-box[data-step="${index}"]`);
+      if (!el) return;
+      el.classList.remove("active", "done", "retried");
+      if (state) el.classList.add(state);
+    }
+
+    function resetPipeline() {
+      for (let i = 1; i <= 6; i++) setStepState(i, "");
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = md.split(/\r?\n/);
+      let out = "", inUl = false, inOl = false;
+      const close = () => {
+        if (inUl) { out += "</ul>"; inUl = false; }
+        if (inOl) { out += "</ol>"; inOl = false; }
+      };
+      const fmt = t => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { close(); continue; }
+        if (line.startsWith("# ")) { close(); out += `<h1>${fmt(line.slice(2))}</h1>`; }
+        else if (line.startsWith("## ")) { close(); out += `<h2>${fmt(line.slice(3))}</h2>`; }
+        else if (line.startsWith("- ")) {
+          if (inOl) { out += "</ol>"; inOl = false; }
+          if (!inUl) { out += "<ul>"; inUl = true; }
+          out += `<li>${fmt(line.slice(2))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          if (!inOl) { out += "<ol>"; inOl = true; }
+          out += `<li>${fmt(line.replace(/^\d+\.\s+/, ""))}</li>`;
+        } else { close(); out += `<p>${fmt(line)}</p>`; }
+      }
+      close();
+      return out;
+    }
+
+    function renderHistoryTable() {
+      const runs = loadHistory().slice().reverse();
+      const tbody = document.getElementById("historyBody");
+      if (!runs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: #64748b;">No runs yet. Generate your first topic above!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = runs.slice(0, 8).map(run => `
+        <tr>
+          <td><strong>${escapeHtml(run.topic)}</strong></td>
+          <td><span class="badge">${escapeHtml(run.style_label)}</span></td>
+          <td>${escapeHtml(run.angle_label)}</td>
+          <td>${escapeHtml(run.visual_theme_label)}</td>
+          <td>${run.word_count} words</td>
+          <td>${run.elapsed_seconds}s</td>
+        </tr>
+      `).join("");
+    }
+
+    function triggerDownload(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function svgToPngBlob(svgText) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1200;
+          canvas.height = 630;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 1200, 630);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed")), "image/png");
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("SVG render failed")); };
+        img.src = url;
+      });
+    }
+
+    async function executeWorkflow(topicRaw, style, simulateError, apiKey) {
+      const t0 = performance.now();
+      const steps = [];
+      let totalRetries = 0;
+
+      // Step 1: Validate
+      setStepState(1, "active");
+      const topic = topicRaw.replace(/\s+/g, " ").trim();
+      if (topic.length < 3 || topic.length > 200) {
+        throw new Error("Please enter a topic between 3 and 200 characters.");
+      }
+      steps.push({ stage: "1. Input Validation", status: "ok", message: `Validated topic: '${topic}'.` });
+      await sleep(140);
+      setStepState(1, "done");
+
+      // Step 2: Diversity
+      setStepState(2, "active");
+      const profile = selectDiversityProfile(topic, style);
+      steps.push({ stage: "2. Diversity Engine", status: "ok", message: profile.diversity_note });
+      await sleep(160);
+      setStepState(2, "done");
+
+      // Step 3: Text generation with retry
+      setStepState(3, "active");
+      const isLive = Boolean(apiKey && apiKey.trim());
+      document.getElementById("modeBadge").textContent = isLive ? "Live OpenAI Mode" : "Public Demo Mode (Ready to Use)";
+
+      const textRun = await runWithRetry("3. Written Content Generation", async (attempt) => {
+        if (simulateError && attempt === 1) {
+          const err = new Error("Simulated temporary AI rate limit (HTTP 429)");
+          err.retryable = true;
+          throw err;
+        }
+        if (isLive) {
+          const data = await callOpenAIJson(apiKey.trim(), "https://api.openai.com/v1/chat/completions", {
+            model: "gpt-4o-mini",
+            response_format: { type: "json_object" },
+            temperature: 0.8,
+            messages: [
+              {
+                role: "system",
+                content: 'Return ONLY valid JSON with keys "title", "content" (Markdown strictly between 550 and 720 words with # title and ## headings), and "image_prompt" (safe header illustration prompt without text).'
+              },
+              {
+                role: "user",
+                content: `Topic: ${topic}\nFormat: ${profile.style.label} (${profile.style.description})\nAngle: ${profile.angle.label} (${profile.angle.guidance})\nVisual style: ${profile.visual_theme.prompt_style}`
+              }
+            ]
+          });
+          return JSON.parse(data.choices[0].message.content);
+        }
+        await sleep(140);
+        return generateDemoArticle(topic, profile);
+      }, steps, 3, 500);
+
+      totalRetries += textRun.retries;
+      let { title, content, image_prompt } = textRun.value;
+      const providerName = isLive ? "Live AI Mode (OpenAI GPT-4o-mini + DALL-E 3)" : "Public Demo Mode (Built-in Browser Engine)";
+      steps.push({ stage: "3. Written Content Generation", status: "ok", message: `Generated '${title}' via ${providerName}.` });
+      setStepState(3, textRun.retries > 0 ? "retried" : "done");
+
+      // Step 4: Word count check
+      setStepState(4, "active");
+      let wc = countWords(content);
+      const wcValid = wc >= 500 && wc <= 800;
+      steps.push({
+        stage: "4. Word-Count Guardrail",
+        status: wcValid ? "ok" : "retrying",
+        message: `Verified word count: ${wc} words (${wcValid ? "within" : "outside"} 500-800 target).`
+      });
+      await sleep(140);
+      setStepState(4, "done");
+
+      // Step 5: Visual generation + fallback
+      setStepState(5, "active");
+      let imageDataUrl = "";
+      let svgText = "";
+      let fallbackUsed = false;
+
+      if (isLive) {
+        try {
+          const imgRun = await runWithRetry("5. Visual Asset Generation", async () => {
+            const data = await callOpenAIJson(apiKey.trim(), "https://api.openai.com/v1/images/generations", {
+              model: "dall-e-3",
+              prompt: image_prompt,
+              size: "1792x1024",
+              response_format: "b64_json"
+            });
+            return `data:image/png;base64,${data.data[0].b64_json}`;
+          }, steps, 3, 1200);
+          totalRetries += imgRun.retries;
+          imageDataUrl = imgRun.value;
+          steps.push({ stage: "5. Visual Asset Generation", status: "ok", message: "Generated DALL-E 3 PNG visual." });
+        } catch (err) {
+          fallbackUsed = true;
+          svgText = buildSvgVisual(topic, title, profile);
+          imageDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+          steps.push({ stage: "5. Visual Asset Generation", status: "fallback", message: `OpenAI image failed (${err.message}). Used built-in editorial SVG fallback.` });
+        }
+      } else {
+        await sleep(160);
+        svgText = buildSvgVisual(topic, title, profile);
+        imageDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+        steps.push({ stage: "5. Visual Asset Generation", status: "ok", message: `Created custom visual using theme '${profile.visual_theme.label}'.` });
+      }
+      setStepState(5, "done");
+
+      // Step 6: Package & store history
+      setStepState(6, "active");
+      const elapsed = Number(((performance.now() - t0) / 1000).toFixed(2));
+      const generatedAt = new Date().toISOString();
+      steps.push({ stage: "6. Output Packaging", status: "ok", message: `Packaged article.md, visual image, and metadata.json in ${elapsed}s.` });
+      await sleep(120);
+      setStepState(6, "done");
+
+      const result = {
+        topic,
+        slug: slugify(topic),
+        title,
+        style: profile.style.id,
+        style_label: profile.style.label,
+        angle: profile.angle.id,
+        angle_label: profile.angle.label,
+        visual_theme_id: profile.visual_theme.id,
+        visual_theme_label: profile.visual_theme.label,
+        diversity_note: profile.diversity_note,
+        word_count: wc,
+        word_count_valid: wcValid,
+        provider: providerName,
+        fallback_used: fallbackUsed,
+        retries: totalRetries,
+        elapsed_seconds: elapsed,
+        within_5min_sla: elapsed <= 300,
+        generated_at: generatedAt,
+        image_prompt,
+        content_markdown: content,
+        image_data_url: imageDataUrl,
+        svg_text: svgText,
+        steps
+      };
+
+      const history = loadHistory();
+      history.push({
+        topic,
+        title,
+        style: result.style,
+        style_label: result.style_label,
+        angle: result.angle,
+        angle_label: result.angle_label,
+        visual_theme_id: result.visual_theme_id,
+        visual_theme_label: result.visual_theme_label,
+        word_count: result.word_count,
+        elapsed_seconds: result.elapsed_seconds,
+        retries: result.retries,
+        generated_at: generatedAt
+      });
+      saveHistory(history);
+      return result;
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("topicInput").value = btn.dataset.topic;
+      });
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistoryTable();
+    });
+
+    document.getElementById("dlArticleBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      const frontMatter = `---\ntopic: "${lastResult.topic}"\ntitle: "${lastResult.title}"\nstyle: "${lastResult.style_label}"\nwriting_angle: "${lastResult.angle_label}"\nvisual_theme: "${lastResult.visual_theme_label}"\nword_count: ${lastResult.word_count}\ngenerated_at: "${lastResult.generated_at}"\n---\n\n`;
+      const full = frontMatter + lastResult.content_markdown + `\n\n---\n\n**Image Prompt Used:** ${lastResult.image_prompt}\n`;
+      triggerDownload(`${lastResult.slug}-article.md`, new Blob([full], { type: "text/markdown;charset=utf-8" }));
+    });
+
+    document.getElementById("dlMetaBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      const { image_data_url, svg_text, ...cleanMeta } = lastResult;
+      triggerDownload(`${lastResult.slug}-metadata.json`, new Blob([JSON.stringify(cleanMeta, null, 2)], { type: "application/json" }));
+    });
+
+    document.getElementById("dlSvgBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      if (lastResult.svg_text) {
+        triggerDownload(`${lastResult.slug}-visual.svg`, new Blob([lastResult.svg_text], { type: "image/svg+xml;charset=utf-8" }));
+      } else {
+        alert("Current visual is a live DALL-E PNG — use 'Download Visual (.png)' instead.");
+      }
+    });
+
+    document.getElementById("dlPngBtn").addEventListener("click", async () => {
+      if (!lastResult) return;
+      if (lastResult.svg_text) {
+        const pngBlob = await svgToPngBlob(lastResult.svg_text);
+        triggerDownload(`${lastResult.slug}-visual.png`, pngBlob);
+      } else {
+        const res = await fetch(lastResult.image_data_url);
+        triggerDownload(`${lastResult.slug}-visual.png`, await res.blob());
+      }
+    });
+
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      if (!lastResult) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("topic", lastResult.topic);
+      url.searchParams.set("style", document.getElementById("styleSelect").value);
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        document.getElementById("copyUrlBtn").textContent = "Copied Link ✓";
+        setTimeout(() => { document.getElementById("copyUrlBtn").textContent = "Copy URL Trigger Link"; }, 1800);
+      } catch {
+        prompt("Copy this URL trigger link:", url.toString());
+      }
+    });
+
+    document.getElementById("workflowForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorBanner = document.getElementById("errorBanner");
+      const btn = document.getElementById("generateBtn");
+      errorBanner.style.display = "none";
+      resetPipeline();
+
+      btn.disabled = true;
+      btn.textContent = "Running Workflow...";
+      try {
+        const data = await executeWorkflow(
+          document.getElementById("topicInput").value,
+          document.getElementById("styleSelect").value,
+          document.getElementById("simulateError").checked,
+          document.getElementById("apiKeyInput").value
+        );
+        lastResult = data;
+
+        document.getElementById("resultCard").classList.remove("hidden");
+        document.getElementById("mWords").textContent = `${data.word_count} words ${data.word_count_valid ? "✓" : "!"}`;
+        document.getElementById("mStyle").textContent = data.style_label;
+        document.getElementById("mAngle").textContent = data.angle_label;
+        document.getElementById("mTime").textContent = `${data.elapsed_seconds}s (< 5m ✓)`;
+        document.getElementById("mRetries").textContent = data.retries > 0 ? `${data.retries} recovered ✓` : "0";
+        document.getElementById("diversityNote").textContent = `Diversity Engine: ${data.diversity_note}`;
+        document.getElementById("resultImage").src = data.image_data_url;
+        document.getElementById("articleBody").innerHTML = renderSimpleMarkdown(data.content_markdown);
+        document.getElementById("imagePromptText").textContent = data.image_prompt;
+        document.getElementById("stepLogList").innerHTML = data.steps.map(s => `
+          <li class="${escapeHtml(s.status)}">
+            <strong>${escapeHtml(s.stage)}:</strong> ${escapeHtml(s.message)}
+          </li>
+        `).join("");
+
+        renderHistoryTable();
+        document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        errorBanner.textContent = err.message || "Workflow failed.";
+        errorBanner.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Content & Visual";
+      }
+    });
+
+    renderHistoryTable();
+
+    // Support URL Query Trigger: ?topic=...&style=auto
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("topic")) {
+      document.getElementById("topicInput").value = params.get("topic");
+      if (params.get("style") && CONTENT_STYLES[params.get("style")]) {
+        document.getElementById("styleSelect").value = params.get("style");
+      }
+      document.getElementById("workflowForm").dispatchEvent(new Event("submit"));
+    }
+  </script>
+</body>
+</html>

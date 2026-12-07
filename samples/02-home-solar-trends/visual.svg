@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Smart home solar and battery savings for everyday families: Key Trends Shaping the Next 24 Months">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <circle cx="95" cy="560" r="140" fill="#D97706" fill-opacity="0.08"/>
+  <circle cx="1120" cy="70" r="110" fill="#0F766E" fill-opacity="0.10"/>
+
+  <!-- Format badge -->
+  <rect x="72" y="76" width="235" height="40" rx="20" fill="#0F766E"/>
+  <text x="189" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+        font-size="16" font-weight="700" letter-spacing="1" fill="#FFFFFF">TREND ANALYSIS</text>
+
+  <!-- Main Title -->
+  <text x="72" y="225" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#1C1917">Smart home solar and</text>
+<text x="72" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#1C1917">battery savings for</text>
+<text x="72" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#1C1917">everyday...</text>
+
+
+  <!-- Subtitle / Angle -->
+  <text x="72" y="417" font-family="Segoe UI, Arial, sans-serif"
+        font-size="20" fill="#78716C">Perspective: Myth vs. Reality</text>
+
+  <!-- Topic Keyword Pills -->
+  <rect x="72" y="450" width="92" height="38" rx="19" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-opacity="0.65" stroke-width="1.5"/>
+<text x="118.0" y="474" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#1C1917">Smart</text>
+<rect x="178" y="450" width="92" height="38" rx="19" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-opacity="0.65" stroke-width="1.5"/>
+<text x="224.0" y="474" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#1C1917">Home</text>
+<rect x="284" y="450" width="92" height="38" rx="19" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-opacity="0.65" stroke-width="1.5"/>
+<text x="330.0" y="474" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#1C1917">Solar</text>
+
+
+  <!-- Footer Strip -->
+  <line x1="72" y1="548" x2="620" y2="548" stroke="#78716C" stroke-opacity="0.3" stroke-width="1.5"/>
+  <text x="72" y="582" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#78716C">
+    AI Content Generation Workflow  •  Theme: Warm Geometric Isometric (Terracotta &amp; Cream)
+  </text>
+
+  <!-- Visual Motif Artwork -->
+  
+        <g transform="translate(700, 90)">
+          <circle cx="220" cy="220" r="185" fill="#D97706" fill-opacity="0.12"/>
+          <polygon points="220,70 360,145 220,220 80,145" fill="#D97706" fill-opacity="0.9"/>
+          <polygon points="80,145 220,220 220,335 80,260" fill="#0F766E" fill-opacity="0.88"/>
+          <polygon points="360,145 220,220 220,335 360,260" fill="#1C1917" fill-opacity="0.82"/>
+          <polygon points="220,130 295,170 220,210 145,170" fill="#FFFFFF" fill-opacity="0.95"/>
+          <circle cx="100" cy="95" r="24" fill="#0F766E" fill-opacity="0.25"/>
+          <circle cx="355" cy="340" r="34" fill="#D97706" fill-opacity="0.28"/>
+          <rect x="65" y="370" width="310" height="16" rx="8" fill="#0F766E" fill-opacity="0.25"/>
+          <rect x="120" y="398" width="200" height="12" rx="6" fill="#D97706" fill-opacity="0.35"/>
+        </g>
+        
+</svg>

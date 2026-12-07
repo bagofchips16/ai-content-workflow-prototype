@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Content & Visual Workflow Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 14.5px; max-width: 650px; }
+    .mode-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--brand);
+    }
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .chip-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chip:hover { background: #e0f2fe; border-color: #38bdf8; }
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      margin: 0;
+    }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    details.api-box {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    details.api-box summary { cursor: pointer; font-weight: 600; color: #475569; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+    @media (max-width: 820px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+      background: #f8fafc;
+      font-size: 12.5px;
+      transition: all 0.2s;
+    }
+    .step-box .num { font-weight: 700; display: block; margin-bottom: 3px; color: #475569; }
+    .step-box.active { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+    .step-box.done { background: var(--ok-bg); border-color: #34d399; color: #065f46; }
+    .step-box.retried { background: var(--warn-bg); border-color: #fbbf24; color: #92400e; }
+    .error-banner {
+      background: var(--err-bg);
+      border: 1px solid #fca5a5;
+      color: var(--err);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      font-weight: 500;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .metric .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric .v { font-size: 15px; font-weight: 700; margin-top: 3px; color: var(--ink); }
+    .visual-frame {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+    .visual-frame img { width: 100%; display: block; height: auto; }
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .article-body {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+    }
+    .article-body h1 { margin-top: 0; font-size: 23px; color: #0f172a; }
+    .article-body h2 { font-size: 17.5px; margin-top: 20px; color: #1e3a8a; }
+    .article-body p, .article-body li { font-size: 15px; color: #1e293b; }
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      font-size: 13px;
+    }
+    .log-list li {
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      border-left: 4px solid #94a3b8;
+    }
+    .log-list li.ok { border-left-color: var(--ok); }
+    .log-list li.retrying { border-left-color: var(--warn); background: var(--warn-bg); }
+    .log-list li.recovered { border-left-color: var(--brand); background: #eff6ff; }
+    .log-list li.fallback { border-left-color: var(--warn); background: var(--warn-bg); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>AI Content & Visual Generation Workflow</h1>
+        <p>Enter any topic below to automatically produce a structured 500–800 word content piece plus a custom visual asset — with built-in style diversity and automatic error retries.</p>
+      </div>
+      <div id="modeBadge" class="mode-pill">Checking mode...</div>
+    </div>
+
+    <div class="card">
+      <h2>1. Trigger Workflow (Topic Input)</h2>
+      <div id="errorBanner" class="error-banner"></div>
+      <form id="workflowForm">
+        <div class="form-grid">
+          <div>
+            <label for="topicInput">Topic</label>
+            <input id="topicInput" type="text" placeholder="e.g., Remote work burnout and simple recovery habits" required />
+          </div>
+          <div>
+            <label for="styleSelect">Content Style / Format</label>
+            <select id="styleSelect">
+              <option value="auto" selected>Auto (Smart Diversity Rotation)</option>
+              <option value="guide">Practical Guide</option>
+              <option value="article">Feature Article</option>
+              <option value="opinion">Opinion / Point of View</option>
+              <option value="trend_analysis">Trend Analysis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sample-chips">
+          <span class="chip-label">Quick sample topics:</span>
+          <button type="button" class="chip" data-topic="Reducing AI-era meeting overload for remote teams">Meeting Overload</button>
+          <button type="button" class="chip" data-topic="Smart home solar and battery savings for everyday families">Home Solar Trends</button>
+          <button type="button" class="chip" data-topic="Simplifying customer onboarding for small businesses">Customer Onboarding</button>
+        </div>
+
+        <div class="options-row">
+          <label class="checkbox-label">
+            <input id="simulateError" type="checkbox" />
+            Test Error Handling (simulate 1 temporary AI rate-limit &amp; auto-retry)
+          </label>
+          <button id="generateBtn" type="submit" class="btn-primary">Generate Content &amp; Visual</button>
+        </div>
+
+        <details class="api-box">
+          <summary>Optional: Connect your own OpenAI API Key (Live AI Mode)</summary>
+          <p style="margin: 8px 0;">Leave blank to use the built-in offline Demo Mode (free, instant). Paste an OpenAI API key to generate live text with GPT and images with DALL-E 3.</p>
+          <input id="apiKeyInput" type="password" placeholder="sk-... (optional — never saved to disk)" />
+        </details>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Automated Workflow Pipeline (6 Steps)</h2>
+      <div class="pipeline" id="pipelineSteps">
+        <div class="step-box" data-step="1"><span class="num">Step 1</span>Validate Topic</div>
+        <div class="step-box" data-step="2"><span class="num">Step 2</span>Pick Diverse Style</div>
+        <div class="step-box" data-step="3"><span class="num">Step 3</span>Generate Draft + Retry</div>
+        <div class="step-box" data-step="4"><span class="num">Step 4</span>Check 500–800 Words</div>
+        <div class="step-box" data-step="5"><span class="num">Step 5</span>Create Visual Asset</div>
+        <div class="step-box" data-step="6"><span class="num">Step 6</span>Save Output Bundle</div>
+      </div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>3. Generated Content Package</h2>
+      <div class="metrics-grid">
+        <div class="metric"><div class="k">Word Count</div><div class="v" id="mWords">—</div></div>
+        <div class="metric"><div class="k">Content Style</div><div class="v" id="mStyle">—</div></div>
+        <div class="metric"><div class="k">Writing Angle</div><div class="v" id="mAngle">—</div></div>
+        <div class="metric"><div class="k">Elapsed Time</div><div class="v" id="mTime">—</div></div>
+        <div class="metric"><div class="k">Auto Retries</div><div class="v" id="mRetries">—</div></div>
+      </div>
+
+      <p id="diversityNote" style="font-size: 13.5px; color: #475569; margin: 0 0 14px;"></p>
+
+      <div class="visual-frame">
+        <img id="resultImage" alt="Generated Visual Asset" />
+      </div>
+
+      <div class="action-bar">
+        <a id="dlImage" class="btn-secondary" download>Download Visual Image</a>
+        <a id="dlArticle" class="btn-secondary" download>Download Article (.md)</a>
+        <a id="dlMeta" class="btn-secondary" download>Download Run Metadata (.json)</a>
+      </div>
+
+      <div id="articleBody" class="article-body"></div>
+
+      <details style="margin-top: 16px;" open>
+        <summary style="cursor: pointer; font-weight: 600; font-size: 14px;">Workflow Execution &amp; Retry Log</summary>
+        <ul id="stepLogList" class="log-list"></ul>
+      </details>
+
+      <details style="margin-top: 10px;">
+        <summary style="cursor: pointer; font-weight: 600; font-size: 14px;">AI Image Prompt Used</summary>
+        <p id="imagePromptText" style="font-size: 13.5px; color: #334155; background: #f8fafc; padding: 10px 12px; border-radius: 8px;"></p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>4. Recent Runs (Proof of Content &amp; Visual Diversity)</h2>
+      <p style="font-size: 13.5px; color: var(--muted); margin-top: 0;">
+        Every execution is logged in <code>history.json</code> so the workflow automatically rotates styles, angles, and visual color themes across runs.
+      </p>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Format</th>
+              <th>Angle</th>
+              <th>Visual Theme</th>
+              <th>Words</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="6" style="color: #64748b;">No runs yet. Generate your first topic above!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = md.split(/\r?\n/);
+      let htmlOut = "";
+      let inUl = false;
+      let inOl = false;
+
+      function closeLists() {
+        if (inUl) { htmlOut += "</ul>"; inUl = false; }
+        if (inOl) { htmlOut += "</ol>"; inOl = false; }
+      }
+
+      function inlineFormat(text) {
+        return escapeHtml(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>");
+      }
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { closeLists(); continue; }
+        if (line.startsWith("# ")) {
+          closeLists();
+          htmlOut += `<h1>${inlineFormat(line.slice(2))}</h1>`;
+        } else if (line.startsWith("## ")) {
+          closeLists();
+          htmlOut += `<h2>${inlineFormat(line.slice(3))}</h2>`;
+        } else if (line.startsWith("- ")) {
+          if (inOl) { htmlOut += "</ol>"; inOl = false; }
+          if (!inUl) { htmlOut += "<ul>"; inUl = true; }
+          htmlOut += `<li>${inlineFormat(line.slice(2))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { htmlOut += "</ul>"; inUl = false; }
+          if (!inOl) { htmlOut += "<ol>"; inOl = true; }
+          htmlOut += `<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>`;
+        } else {
+          closeLists();
+          htmlOut += `<p>${inlineFormat(line)}</p>`;
+        }
+      }
+      closeLists();
+      return htmlOut;
+    }
+
+    function resetPipeline() {
+      document.querySelectorAll(".step-box").forEach(el => {
+        el.classList.remove("active", "done", "retried");
+      });
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        document.getElementById("modeBadge").textContent = data.mode;
+      } catch {
+        document.getElementById("modeBadge").textContent = "Server Offline";
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch("/api/history");
+        const data = await res.json();
+        const tbody = document.getElementById("historyBody");
+        if (!data.runs || data.runs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="color: #64748b;">No runs yet. Generate your first topic above!</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.runs.slice(0, 8).map(run => `
+          <tr>
+            <td><strong>${escapeHtml(run.topic)}</strong></td>
+            <td><span class="badge">${escapeHtml(run.style_label)}</span></td>
+            <td>${escapeHtml(run.angle_label)}</td>
+            <td>${escapeHtml(run.visual_theme_label)}</td>
+            <td>${run.word_count} words</td>
+            <td>${run.elapsed_seconds}s</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("topicInput").value = btn.dataset.topic;
+      });
+    });
+
+    document.getElementById("workflowForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorBanner = document.getElementById("errorBanner");
+      const btn = document.getElementById("generateBtn");
+      errorBanner.style.display = "none";
+      resetPipeline();
+
+      const steps = Array.from(document.querySelectorAll(".step-box"));
+      let stepIdx = 0;
+      const ticker = setInterval(() => {
+        if (stepIdx > 0 && stepIdx <= steps.length) {
+          steps[stepIdx - 1].classList.remove("active");
+          steps[stepIdx - 1].classList.add("done");
+        }
+        if (stepIdx < steps.length) {
+          steps[stepIdx].classList.add("active");
+          stepIdx++;
+        }
+      }, 180);
+
+      btn.disabled = true;
+      btn.textContent = "Running Workflow...";
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: document.getElementById("topicInput").value,
+            style: document.getElementById("styleSelect").value,
+            simulate_error: document.getElementById("simulateError").checked,
+            api_key: document.getElementById("apiKeyInput").value,
+          }),
+        });
+        const data = await res.json();
+        clearInterval(ticker);
+
+        if (!res.ok) {
+          resetPipeline();
+          errorBanner.textContent = data.error || "Something went wrong.";
+          errorBanner.style.display = "block";
+          return;
+        }
+
+        steps.forEach((el, idx) => {
+          el.classList.remove("active");
+          el.classList.add(idx === 2 && data.retries > 0 ? "retried" : "done");
+        });
+
+        document.getElementById("resultCard").classList.remove("hidden");
+        document.getElementById("mWords").textContent = `${data.word_count} words ${data.word_count_valid ? "✓" : "!"}`;
+        document.getElementById("mStyle").textContent = data.style_label;
+        document.getElementById("mAngle").textContent = data.angle_label;
+        document.getElementById("mTime").textContent = `${data.elapsed_seconds}s (< 5m ✓)`;
+        document.getElementById("mRetries").textContent = data.retries > 0 ? `${data.retries} recovered ✓` : "0";
+        document.getElementById("diversityNote").textContent = `Diversity Engine: ${data.diversity_note}`;
+
+        const img = document.getElementById("resultImage");
+        img.src = data.urls.image + "?t=" + Date.now();
+        document.getElementById("dlImage").href = data.urls.image;
+        document.getElementById("dlArticle").href = data.urls.article;
+        document.getElementById("dlMeta").href = data.urls.metadata;
+
+        document.getElementById("articleBody").innerHTML = renderSimpleMarkdown(data.content_markdown);
+        document.getElementById("imagePromptText").textContent = data.image_prompt;
+
+        document.getElementById("stepLogList").innerHTML = data.steps.map(s => `
+          <li class="${escapeHtml(s.status)}">
+            <strong>${escapeHtml(s.stage)}:</strong> ${escapeHtml(s.message)}
+          </li>
+        `).join("");
+
+        await loadHistory();
+        document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        clearInterval(ticker);
+        errorBanner.textContent = "Could not reach local workflow server. Make sure server.py is running.";
+        errorBanner.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Content & Visual";
+      }
+    });
+
+    loadHealth();
+    loadHistory();
+  </script>
+</body>
+</html>

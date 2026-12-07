@@ -1,0 +1,6 @@
+prototype/.env
+prototype/history.json
+prototype/outputs/
+__pycache__/
+*.pyc
+.DS_Store
